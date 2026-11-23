@@ -1,0 +1,1 @@
+{"name":"agent-discovery","actions":{"SearchPublicRecords":{"name":"SearchPublicRecords","service":"agent-discovery","conditionKeys":[],"resources":[]}},"resources":[],"conditionKeys":{},"url":"https://docs.aws.amazon.com/service-authorization/latest/reference/list_agent-discovery.html"}

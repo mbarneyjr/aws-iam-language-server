@@ -1,0 +1,1 @@
+{"name":"workload-telemetry","actions":{"PutCertificateTelemetry":{"name":"PutCertificateTelemetry","service":"workload-telemetry","conditionKeys":[],"resources":[]}},"resources":[],"conditionKeys":{},"url":"https://docs.aws.amazon.com/service-authorization/latest/reference/list_workload-telemetry.html"}
