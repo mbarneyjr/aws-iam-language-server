@@ -1,0 +1,1 @@
+{"name":"aws-catalog","actions":{"GetCatalogDiscovery":{"name":"GetCatalogDiscovery","service":"aws-catalog","conditionKeys":[],"resources":[]},"PutCatalogDiscovery":{"name":"PutCatalogDiscovery","service":"aws-catalog","conditionKeys":[],"resources":[]}},"resources":[],"conditionKeys":{}}
