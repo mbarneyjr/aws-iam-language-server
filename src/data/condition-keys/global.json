@@ -120,6 +120,62 @@
     "description": "Use this key to check whether multi-factor authentication (MFA) was used to validate the temporary security credentials that made the request."
   },
   {
+    "name": "aws:OriginIdentity/IdentityProviderAccount",
+    "types": [
+      "String"
+    ],
+    "availability": "Present when the role session carries an agent or workload identity created from an account-level resource, or a propagated user identity from IAM federation. Absent for an organization-level template.",
+    "description": "The AWS account where the identity provider that issued the origin identity is configured. Use this key to anchor a policy on the account that configured the provider, instead of the account of the calling role, which role chaining changes."
+  },
+  {
+    "name": "aws:OriginIdentity/IdentityProviderOrgID",
+    "types": [
+      "String"
+    ],
+    "availability": "Present when aws:OriginIdentity/IdentityProviderAccount is present and that account is in an organization. Absent, never blank, when it isn't.",
+    "description": "The organization of aws:OriginIdentity/IdentityProviderAccount. Use this key to trust every account in that organization, which aws:OriginIdentity/IdentityProviderAccount alone can't express. When this key is absent, StringEquals evaluates as false and StringNotEquals as true, so an Allow on StringEquals doesn't admit the session and a Deny on StringNotEquals refuses it. Add \"Null\": { \"aws:OriginIdentity/IdentityProviderOrgID\": \"false\" } to keep such a Deny off sessions that don't carry the key."
+  },
+  {
+    "name": "aws:OriginIdentity/IssuedFor",
+    "types": [
+      "String"
+    ],
+    "availability": "Present when the role session carries an agent or workload identity that was created from an organization-level template. Absent for an account-level template.",
+    "description": "The member account that used an organization-level template. Use this key to tell one member account's use of a shared template from another's."
+  },
+  {
+    "name": "aws:OriginIdentity/Issuer",
+    "types": [
+      "String"
+    ],
+    "availability": "Present when aws:OriginIdentity/Subject is present.",
+    "description": "For an agent or workload identity session, the value is the ARN of the workload identity provider. For a trusted identity propagation session from IAM federation, see TIP context keys and runtime claims for IAM federation.\n\nUse string condition operators, such as StringEquals or StringLike, with this key, including for workload identity provider ARNs. The value isn't always an ARN, and a statement that uses an ARN condition operator might not take effect when it isn't."
+  },
+  {
+    "name": "aws:OriginIdentity/Subject",
+    "types": [
+      "String"
+    ],
+    "availability": "Present in the request context when the role session carries an agent or workload identity or a propagated user identity.",
+    "description": "Use this key to compare the identifier of the identity that started the call chain with the identifier that you specify in the policy. Always use it together with aws:OriginIdentity/Issuer."
+  },
+  {
+    "name": "aws:OriginIdentity/SubjectType",
+    "types": [
+      "String"
+    ],
+    "availability": "Always present, with the value workload, when the role session carries an agent or workload identity. Optional for a trusted identity propagation session from IAM federation.",
+    "description": "Use this key to check whether the origin identity is a workload or a user."
+  },
+  {
+    "name": "aws:OriginIdentity/WorkloadIdentityTemplateArn",
+    "types": [
+      "ARN"
+    ],
+    "availability": "Present when the role session carries an agent or workload identity. Absent for a propagated user identity.",
+    "description": "The ARN of the template that built the identity of a workload origin. Agent and workload identity sessions carry this key instead of aws:OriginIdentity/FederatedProviderArn."
+  },
+  {
     "name": "aws:PrincipalAccount",
     "types": [
       "String"
@@ -430,6 +486,14 @@
     ],
     "availability": "This key is included in the request context only if the request is made using a VPC endpoint.",
     "description": "Use this key to compare the IP address from which a request was made with the IP address that you specify in the policy. In a policy, the key matches only if the request originates from the specified IP address and it goes through a VPC endpoint."
+  },
+  {
+    "name": "aws:WorkloadAttestation/<tier>/<provider>/<key>",
+    "types": [
+      "String"
+    ],
+    "availability": "",
+    "description": "A fact about the workload reported by the service that attested it. Available in attestation policies and role trust policies. For the keys available, see Condition keys for agent and workload identity."
   },
   {
     "name": "codebuild:BuildArn",
