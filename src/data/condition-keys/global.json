@@ -8,6 +8,14 @@
     "description": "Use this key to check whether the request was made using AssumeRoot. AssumeRoot returns short term credentials for a privileged root user session you can use to take privileged actions on member accounts in your organization. For more information, see Centrally manage root access for member accounts."
   },
   {
+    "name": "aws:BackgroundJobResource",
+    "types": [
+      "String"
+    ],
+    "availability": "Present only when an AWS service assumes a role with a context assertion that is bound to a background job. For TIP context from IAM federation or IAM Roles Anywhere, and for IAM Identity Center context that carries aws:OriginIdentity/Subject, the key is present only when AWS STS attaches the assertion's TIP context within the TIP propagation boundary. The key is absent when AWS STS drops that context outside the boundary. For IAM Identity Center context that identifies the user only by identitystore:UserId, the key remains present outside the boundary. AWS STS doesn't add this key to the resulting role session.",
+    "description": "Use this key to compare the job resource that a context assertion is bound to with the value that you specify in the policy. A supported AWS service binds a context assertion to a job resource when it runs work for a user or workload after the initiating session would normally expire."
+  },
+  {
     "name": "aws:CalledVia",
     "types": [
       "ArrayOfString"
@@ -46,6 +54,46 @@
     ],
     "availability": "This key is included in the request context by the Amazon Q Developer in chat applications service whenever a role session is assumed. The key value is the chat configuration ARN, such as when you run an AWS CLI command from a chat channel.",
     "description": "Use this key to compare the source chat configuration ARN set by the principal to the chat configuration ARN you specify in the policy of the IAM role associated with your channel configuration. You can authorize requests based on the assume role session initiated by Amazon Q Developer in chat applications."
+  },
+  {
+    "name": "aws:CodaDelegationArn",
+    "types": [
+      "ARN"
+    ],
+    "availability": "This key is included in the request context for every session obtained by redeeming a CODA context assertion.",
+    "description": "Use this key to compare the ARN of the CODA delegation that authorized the session with the ARN that you specify in the policy."
+  },
+  {
+    "name": "aws:CodaOperator",
+    "types": [
+      "String"
+    ],
+    "availability": "This key is included in the request context for every session obtained by redeeming a CODA context assertion.",
+    "description": "Use this key to compare the identifier of the CODA service provider operator who obtained the session with the identifier that you specify in the policy. The value comes from the service provider and is not an identity that AWS has verified."
+  },
+  {
+    "name": "aws:CodaOperatorDepartment",
+    "types": [
+      "String"
+    ],
+    "availability": "This key is included in the request context only if the service provider has mapped this attribute. Sessions obtained without it do not include this key.",
+    "description": "Use this key to compare the department of the CODA service provider operator who obtained the session with the department that you specify in the policy. The value comes from the service provider and is not an identity that AWS has verified."
+  },
+  {
+    "name": "aws:CodaOperatorEntity",
+    "types": [
+      "String"
+    ],
+    "availability": "This key is included in the request context for every session obtained by redeeming a CODA context assertion.",
+    "description": "Use this key to compare the entity or company name of the AWS IAM Cross Organization Delegation and Access (CODA) service provider operator who obtained the session with the entity that you specify in the policy. The value comes from the service provider and is not an identity that AWS has verified."
+  },
+  {
+    "name": "aws:CodaOperatorTeam",
+    "types": [
+      "String"
+    ],
+    "availability": "This key is included in the request context only if the service provider has mapped this attribute. Sessions obtained without it do not include this key.",
+    "description": "Use this key to compare the team of the CODA service provider operator who obtained the session with the team that you specify in the policy. The value comes from the service provider and is not an identity that AWS has verified."
   },
   {
     "name": "aws:CrossPartitionSourceRegion",
@@ -96,6 +144,22 @@
     "description": "Use this key to compare the principal's issuing identity provider (IdP) with the IdP that you specify in the policy. This key applies to an IAM role assumed using the AssumeRoleWithWebIdentity AWS STS operation. When the resulting role session's temporary credentials are used to make a request, the request context identifies the IdP that authenticated the original federated identity."
   },
   {
+    "name": "aws:IdentityCenterInstanceArn",
+    "types": [
+      "ARN"
+    ],
+    "availability": "Present when the role session carries TIP context from IAM Identity Center, or TIP context from IAM federation when group-based access is configured for the IAM identity provider.",
+    "description": "Use this key to compare the ARN of the IAM Identity Center instance associated with the end user or workload with the ARN that you specify in the policy."
+  },
+  {
+    "name": "aws:IdentityStoreArn",
+    "types": [
+      "ARN"
+    ],
+    "availability": "Present when the role session carries TIP context from IAM Identity Center, or TIP context from IAM federation when group-based access is configured for the IAM identity provider.",
+    "description": "Use this key to compare the ARN of the identity store associated with the end user or workload with the ARN that you specify in the policy."
+  },
+  {
     "name": "aws:IsMcpServiceAction",
     "types": [
       "Boolean"
@@ -120,11 +184,19 @@
     "description": "Use this key to check whether multi-factor authentication (MFA) was used to validate the temporary security credentials that made the request."
   },
   {
+    "name": "aws:OriginIdentity/FederatedProviderArn",
+    "types": [
+      "ARN"
+    ],
+    "availability": "Present when the role session carries TIP context from IAM federation or IAM Roles Anywhere. Absent for IAM Identity Center sessions and for agent and workload identity sessions, which carry aws:OriginIdentity/WorkloadIdentityTemplateArn instead.",
+    "description": "Use this key to compare the ARN of the IAM identity provider or IAM Roles Anywhere trust anchor that the TIP context originated from with the ARN that you specify in the policy."
+  },
+  {
     "name": "aws:OriginIdentity/IdentityProviderAccount",
     "types": [
       "String"
     ],
-    "availability": "Present when the role session carries an agent or workload identity created from an account-level resource, or a propagated user identity from IAM federation. Absent for an organization-level template.",
+    "availability": "Present when the role session carries TIP context from IAM federation, IAM Roles Anywhere, or IAM Identity Center, or carries an agent or workload identity issued under an account-level template. For IAM Identity Center, the value is the account that owns the instance, whether it's an account instance or an organization instance. Absent for organization-level templates.",
     "description": "The AWS account where the identity provider that issued the origin identity is configured. Use this key to anchor a policy on the account that configured the provider, instead of the account of the calling role, which role chaining changes."
   },
   {
@@ -132,8 +204,24 @@
     "types": [
       "String"
     ],
-    "availability": "Present when aws:OriginIdentity/IdentityProviderAccount is present and that account is in an organization. Absent, never blank, when it isn't.",
-    "description": "The organization of aws:OriginIdentity/IdentityProviderAccount. Use this key to trust every account in that organization, which aws:OriginIdentity/IdentityProviderAccount alone can't express. When this key is absent, StringEquals evaluates as false and StringNotEquals as true, so an Allow on StringEquals doesn't admit the session and a Deny on StringNotEquals refuses it. Add \"Null\": { \"aws:OriginIdentity/IdentityProviderOrgID\": \"false\" } to keep such a Deny off sessions that don't carry the key."
+    "availability": "Present when aws:OriginIdentity/IdentityProviderAccount is present and that account is in an organization. For an agent or workload identity issued under an organization-level template, this key is present without aws:OriginIdentity/IdentityProviderAccount and names the organization that owns the template. Absent, never blank, otherwise.",
+    "description": "The organization of the account in aws:OriginIdentity/IdentityProviderAccount, or the organization that owns an organization-level workload identity template. Use this key to trust every account in that organization, which aws:OriginIdentity/IdentityProviderAccount alone can't express. When this key is absent, StringEquals evaluates as false and StringNotEquals as true, so an Allow on StringEquals doesn't admit the session and a Deny on StringNotEquals refuses it. Add \"Null\": { \"aws:OriginIdentity/IdentityProviderOrgID\": \"false\" } to keep such a Deny off sessions that don't carry the key."
+  },
+  {
+    "name": "aws:OriginIdentity/InitialAWSSessionAge",
+    "types": [
+      "Numeric"
+    ],
+    "availability": "AWS derives this key for each request made with a session that carries aws:OriginIdentity/InitialAWSSessionIssueTime. The key is absent when AWS STS evaluates the role trust policy for the initial AssumeRoleWithSAML or AssumeRoleWithWebIdentity request, and when an AWS service assumes a role with an extracted context assertion. AWS doesn't store the value in the role session.",
+    "description": "Use this key to compare how many seconds have passed since AWS STS created the initial IAM federation session with the number that you specify in the policy. Use numeric condition operators with this key."
+  },
+  {
+    "name": "aws:OriginIdentity/InitialAWSSessionIssueTime",
+    "types": [
+      "Date"
+    ],
+    "availability": "Present on every role session with TIP context from IAM federation, including sessions created by role chaining or by an AWS service on the user's behalf. AWS STS doesn't reset the value when the session assumes another role. Absent for TIP context from IAM Identity Center or IAM Roles Anywhere, and for agent and workload identity sessions.",
+    "description": "Use this key to compare when AWS STS created the initial IAM federation session with the date and time that you specify in the policy. Use date condition operators with this key."
   },
   {
     "name": "aws:OriginIdentity/IssuedFor",
@@ -145,18 +233,16 @@
   },
   {
     "name": "aws:OriginIdentity/Issuer",
-    "types": [
-      "String"
-    ],
-    "availability": "Present when aws:OriginIdentity/Subject is present.",
-    "description": "For an agent or workload identity session, the value is the ARN of the workload identity provider. For a trusted identity propagation session from IAM federation, see TIP context keys and runtime claims for IAM federation.\n\nUse string condition operators, such as StringEquals or StringLike, with this key, including for workload identity provider ARNs. The value isn't always an ARN, and a statement that uses an ARN condition operator might not take effect when it isn't."
+    "types": [],
+    "availability": "",
+    "description": "Use this key to compare the source that verified the identity with the value that you specify in the policy. A Subject value is unique only within the source that issued it, and two sources can issue the same Subject value. To allow or deny one specific identity, match this key together with aws:OriginIdentity/Subject. The value depends on the source:"
   },
   {
     "name": "aws:OriginIdentity/Subject",
     "types": [
       "String"
     ],
-    "availability": "Present in the request context when the role session carries an agent or workload identity or a propagated user identity.",
+    "availability": "Present when the role session carries TIP context from IAM federation, IAM Roles Anywhere, or IAM Identity Center with the simplified experience for trusted identity propagation, or carries an agent or workload identity.",
     "description": "Use this key to compare the identifier of the identity that started the call chain with the identifier that you specify in the policy. Always use it together with aws:OriginIdentity/Issuer."
   },
   {
@@ -164,7 +250,7 @@
     "types": [
       "String"
     ],
-    "availability": "Always present, with the value workload, when the role session carries an agent or workload identity. Optional for a trusted identity propagation session from IAM federation.",
+    "availability": "The value depends on how the identity was established. For IAM Identity Center sessions that use the simplified experience for trusted identity propagation, the key is always present with the value user. For IAM federation and IAM Roles Anywhere, the value is user or workload, depending on whether the TIP configuration identifies the end entity as a user or a workload. IAM federation takes the value from a fixed setting or from a SAML assertion attribute or OIDC token claim. IAM Roles Anywhere takes it from the profile. When the configuration doesn't set a subject type, the key is absent. For agent and workload identity, the key is always present with the value workload.",
     "description": "Use this key to check whether the origin identity is a workload or a user."
   },
   {
@@ -406,6 +492,14 @@
     ],
     "availability": "This key is included in the request context only when the principal uses temporary credentials to make the request. The key is not present in AWS CLI, AWS API, or AWS SDK requests that are made using access keys.",
     "description": "Use this key to compare the date and time that temporary security credentials were issued with the date and time that you specify in the policy."
+  },
+  {
+    "name": "aws:TransactionContext/IdentityProvider/<TargetKey>",
+    "types": [
+      "String"
+    ],
+    "availability": "Present when the role session carries TIP context from IAM federation that includes the mapped claim. There is one key for each mapped claim. When a target key ends with IssueTime, AWS also derives a matching key that ends with Age, such as loginAge for loginIssueTime. The suffix is case-sensitive, and the claim must contain an integer number of epoch seconds. Otherwise, the federation request fails. A federation request fails if a mapped target key matches, without regard to case, an Age key derived from another target key ending in IssueTime. For example, loginIssueTime reserves the derived key loginAge. The value of the Age key is the number of seconds since the issue time. AWS derives the Age key for policy evaluation and doesn't store or propagate it.",
+    "description": "Use this key to compare an identity provider claim that you mapped into TIP context with the value that you specify in the policy. Replace <TargetKey> with the target key that you configured. If the mapping omits the target key, AWS uses the source key."
   },
   {
     "name": "aws:UserAgent",
